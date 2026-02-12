@@ -1,0 +1,22 @@
+Parametr,Wartość / Opis,Stan / Status
+Marka i Model,Volkswagen T-Roc R-Line,-
+Rok produkcji,2025,-
+Numer VIN,WVGZZZA13TV*****,-
+Przebieg,9 396 km,Stan: Bardzo niski / Oryginalny
+Pierwsza rejestracja,28.10.2025,-
+Silnik,1.5 TSI ACT (Benzyna),System odłączania cylindrów
+Moc,150 KM / 110 kW,-
+Skrzynia biegów,Automatyczna 7-biegowa DSG,Stan: Sprawna (Engages)
+Status ruchu,Run & Drive,Odpala i jeździ
+Poduszki powietrzne,Airbags Deployed: NO,Niewystrzelone
+Pakiet Sport,Sportowe zawieszenie / Progresywny układ kier.,-
+Fotele ErgoActive,Masaż / El. lędźwie / Wysuwane podudzie,Materiał ArtVelours
+Nagłośnienie,Premium Sound (Wzmacniacz + Subwoofer),-
+Dodatki,Hak holowniczy (demontowalny),-
+Wygląd,Dach w kontrastowym kolorze / Czarna podsufitka,Pakiet wizualny R-Line
+Oświetlenie,LED Plus / Kamera cofania,-
+Szkoda główna,Front End (Przód),Wymaga naprawy
+Szkoda wtórna,Minor Dents/Scratches,-
+Kluczyki,Tak,1 szt. (sprawdź stan faktyczny)
+Dokumenty,ZB1 / ZB2 (Niemieckie),TÜV ważny do 10/2026
+Cena,89 900,

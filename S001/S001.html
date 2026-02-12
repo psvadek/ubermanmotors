@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Szczegóły Pojazdu | Uberman Motors</title>
+    <style>
+        body { 
+            background-color: #000; 
+            background-image:
+                radial-gradient(circle at center, rgba(40, 40, 40, 0.8) 0%, rgba(0, 0, 0, 1) 100%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23444' stroke-width='2'/%3E%3C/svg%3E");
+            background-attachment: fixed;
+            color: #fff; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; 
+        }
+
+        .nav-bar { background: rgba(10, 10, 10, 0.95); padding: 15px 20px; border-bottom: 1px solid #d4af37; position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(10px); }
+        .nav-content { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+        .nav-logo { max-width: 150px; }
+        .back-link { color: #d4af37; text-decoration: none; font-weight: bold; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        .car-header { text-align: center; margin-bottom: 20px; }
+        .car-header h1 { font-size: 28px; margin: 0; text-transform: uppercase; letter-spacing: 2px; }
+        .price-display { font-size: 38px; color: #d4af37; font-weight: bold; margin: 5px 0; }
+
+        /* GALERIA */
+        .main-img-container { 
+            position: relative; width: 100%; aspect-ratio: 16 / 9; background: #050505; 
+            border: 1px solid #222; display: flex; align-items: center; justify-content: center; 
+            overflow: hidden; border-radius: 4px; cursor: zoom-in;
+        }
+        .main-img-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        
+        .nav-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(0,0,0,0.7); color: #d4af37; border: none; padding: 20px 15px;
+            cursor: pointer; font-size: 24px; z-index: 10;
+        }
+        .prev-btn { left: 0; border-radius: 0 4px 4px 0; }
+        .next-btn { right: 0; border-radius: 4px 0 0 4px; }
+
+        .thumbnails-container { 
+            display: flex; gap: 10px; margin-top: 15px; overflow-x: auto; padding-bottom: 12px; 
+            scrollbar-width: thin; scrollbar-color: #d4af37 #111;
+        }
+        .thumbnails-container::-webkit-scrollbar { height: 6px; }
+        .thumbnails-container::-webkit-scrollbar-track { background: #111; border-radius: 10px; }
+        .thumbnails-container::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 10px; }
+
+        .thumb { width: 120px; aspect-ratio: 16 / 9; flex-shrink: 0; border: 2px solid #222; cursor: pointer; object-fit: cover; opacity: 0.5; border-radius: 2px; transition: 0.3s; }
+        .thumb.active, .thumb:hover { opacity: 1; border-color: #d4af37; }
+
+        /* LISTA DANYCH - REAKTYWNY GRID (LEWA -> PRAWA) */
+        .spec-list { 
+            margin: 30px 0; 
+            display: grid; 
+            grid-template-columns: 1fr; /* 1 kolumna na mobile */
+            gap: 15px; 
+        }
+
+        @media (min-width: 800px) {
+            .spec-list {
+                grid-template-columns: 1fr 1fr; /* 2 kolumny na PC */
+                column-gap: 25px;
+                row-gap: 15px;
+            }
+        }
+
+        .spec-item { 
+            background: linear-gradient(90deg, rgba(30, 30, 30, 0.7) 0%, rgba(30, 30, 30, 0.3) 50%, rgba(0, 0, 0, 0) 100%);
+            border-left: 3px solid #d4af37; 
+            padding: 12px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .spec-label { font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; text-shadow: 1px 1px 2px #000; }
+        .spec-value { font-size: 18px; font-weight: bold; color: #fff; line-height: 1.2; text-shadow: 1px 1px 3px #000; }
+        .spec-status { display: inline-block; color: #d4af37; font-size: 13px; font-weight: bold; margin-top: 4px; text-transform: uppercase; }
+
+        /* LIGHTBOX */
+        #lightbox {
+            display: none; position: fixed; z-index: 9999; left: 0; top: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.95);
+            align-items: center; justify-content: center;
+        }
+        #lbImg { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .close-lb { position: fixed; top: 20px; right: 25px; color: #fff; font-size: 45px; cursor: pointer; z-index: 10002; }
+        .lb-nav { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.3); border: none; color: #d4af37; font-size: 45px; cursor: pointer; padding: 25px 15px; z-index: 10001; }
+        .lb-prev { left: 0; }
+        .lb-next { right: 0; }
+
+        .pdf-btn { display: block; width: fit-content; margin: 30px auto; padding: 18px 35px; border: 2px solid #d4af37; color: #d4af37; text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+        .pdf-btn:hover { background: #d4af37; color: #000; }
+        
+        footer { text-align: center; padding: 60px 20px; color: #555; font-size: 10px; letter-spacing: 1px; line-height: 2; border-top: 1px solid #1a1a1a; margin-top: 60px; text-transform: uppercase; }
+        .whatsapp-link { 
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(212, 175, 55, 0.1); border: 1px solid #d4af37;
+            color: #d4af37; text-decoration: none; padding: 12px 25px;
+            border-radius: 50px; font-size: 12px; font-weight: bold; margin-bottom: 25px; gap: 10px;
+        }
+        .company-name { color: #999; font-weight: bold; display: block; font-size: 11px; }
+
+        @media (max-width: 600px) {
+            .car-header h1 { font-size: 20px; }
+            .price-display { font-size: 28px; }
+            .spec-value { font-size: 17px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav-bar">
+        <div class="nav-content">
+            <a href="../index.html"><img src="../logo v1.1.png" class="nav-logo"></a>
+            <a href="../index.html" class="back-link">← Powrót</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="car-header">
+            <h1 id="titleDisplay">ŁADOWANIE...</h1>
+            <div class="price-display" id="priceDisplay"></div>
+        </div>
+
+        <div class="gallery-wrapper">
+            <div class="main-img-container" onclick="openLightbox()">
+                <button class="nav-btn prev-btn" onclick="event.stopPropagation(); changeSlide(-1)">&#10094;</button>
+                <img id="currentImg" src="">
+                <button class="nav-btn next-btn" onclick="event.stopPropagation(); changeSlide(1)">&#10095;</button>
+            </div>
+            <div class="thumbnails-container" id="thumbBox"></div>
+        </div>
+
+        <div class="spec-list" id="specBox"></div>
+
+        <div style="text-align: center;">
+            <a href="oferta.pdf" target="_blank" class="pdf-btn">Specyfikacja PDF</a>
+        </div>
+    </div>
+
+    <div id="lightbox" onclick="closeLightbox()">
+        <span class="close-lb" onclick="closeLightbox()">&times;</span>
+        <button class="lb-nav lb-prev" onclick="event.stopPropagation(); changeSlide(-1)">&#10094;</button>
+        <img id="lbImg" src="">
+        <button class="lb-nav lb-next" onclick="event.stopPropagation(); changeSlide(1)">&#10095;</button>
+    </div>
+
+    <footer>
+        <a href="https://wa.me/48602255991" class="whatsapp-link" target="_blank">
+            <svg viewBox="0 0 24 24" style="fill:currentColor; width:18px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            NAPISZ DO NAS NA WHATSAPP
+        </a><br>
+        <span class="company-name">UBERMAN INVEST GROUP RADOSŁAW UBERMAN</span>
+        UL. TOWARZYSTWA "SOKOŁA" 8/2, 36-060 GŁOGÓW MAŁOPOLSKI<br>
+        NIP: 8133165135 | REGON: 690720688
+    </footer>
+
+    <script>
+        const fileName = window.location.pathname.split('/').pop().split('.')[0];
+        let images = [];
+        let currentIndex = 0;
+        const currentImg = document.getElementById('currentImg');
+        const lbImg = document.getElementById('lbImg');
+        const lb = document.getElementById('lightbox');
+
+        fetch(fileName + '.txt').then(res => res.text()).then(data => {
+            const lines = data.trim().split('\n');
+            let listHtml = "";
+            lines.forEach((line, index) => {
+                if (index === 0) return;
+                const cols = line.split(',');
+                if (cols.length >= 2) {
+                    if (cols[0].includes("Marka i Model")) document.getElementById('titleDisplay').innerText = cols[1];
+                    if (cols[0].toLowerCase().includes("cena")) document.getElementById('priceDisplay').innerText = cols[1] + " PLN";
+                    
+                    const statusRaw = cols[2] ? cols[2].trim() : "";
+                    const statusHtml = (statusRaw && statusRaw !== "-") ? `<div class="spec-status">${statusRaw}</div>` : '';
+
+                    listHtml += `
+                        <div class="spec-item">
+                            <div class="spec-label">${cols[0]}</div>
+                            <div class="spec-value">${cols[1]}</div>
+                            ${statusHtml}
+                        </div>`;
+                }
+            });
+            document.getElementById('specBox').innerHTML = listHtml;
+        });
+
+        function setMainImg(index) {
+            currentIndex = index;
+            currentImg.src = images[currentIndex];
+            lbImg.src = images[currentIndex];
+            const allThumbs = document.querySelectorAll('.thumb');
+            allThumbs.forEach((t, i) => t.classList.toggle('active', i === index));
+            if(allThumbs[index]) {
+                allThumbs[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+
+        async function loadGallery() {
+            for (let i = 1; i <= 60; i++) {
+                let imgPath = (i < 10 ? '0' + i : i) + '.jpg';
+                const exists = await new Promise(r => { const img = new Image(); img.src = imgPath; img.onload = () => r(true); img.onerror = () => r(false); });
+                if (exists) {
+                    images.push(imgPath);
+                    const t = document.createElement('img'); t.src = imgPath; t.className = 'thumb';
+                    const idx = images.length - 1;
+                    t.onclick = (e) => { e.stopPropagation(); setMainImg(idx); };
+                    document.getElementById('thumbBox').appendChild(t);
+                    if (images.length === 1) setMainImg(0);
+                }
+            }
+        }
+
+        function changeSlide(direction) {
+            if (images.length === 0) return;
+            currentIndex = (currentIndex + direction + images.length) % images.length;
+            setMainImg(currentIndex);
+        }
+
+        function openLightbox() { lb.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+        function closeLightbox() { lb.style.display = 'none'; document.body.style.overflow = 'auto'; }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "ArrowLeft") changeSlide(-1);
+            if (e.key === "ArrowRight") changeSlide(1);
+            if (e.key === "Escape") closeLightbox();
+        });
+
+        loadGallery();
+    </script>
+</body>
+</html>
